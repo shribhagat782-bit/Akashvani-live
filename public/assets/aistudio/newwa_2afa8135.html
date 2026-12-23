@@ -1,0 +1,425 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AKASHVANI LIVE</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Inter:wght@500;600;700;800&display=swap" />
+  <style>
+    * { -webkit-tap-highlight-color: transparent; outline: none; box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    html { min-height: 100vh; width: 100%; overflow-x: hidden; }
+    body { min-height: 100vh; width: 100%; overflow-x: hidden; background: linear-gradient(180deg, #f7e616 0%, #9cf238 36%, #39f01a 68%, #10d978 100%) fixed; color: #ffffff; padding-top: 60px; padding-bottom: 84px; }
+    .h { position: fixed; top: 0; left: 0; right: 0; height: 54px; z-index: 35; padding: 0 14px; display: flex; justify-content: space-between; align-items: center; background: rgba(194, 65, 12, 0.92); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); font-weight: 800; border-bottom: 1px solid rgba(255, 255, 255, 0.22); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18); }
+    .h-title { display: inline-flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 800; letter-spacing: 0.5px; color: #ffffff; white-space: nowrap; }
+    .h-actions { display: inline-flex; align-items: center; gap: 8px; }
+    .refresh-btn { background: #2563eb; color: #ffffff; border: 0; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 12.5px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28); transition: transform 0.15s ease, background-color 0.15s ease; flex-shrink: 0; }
+    .refresh-btn svg { width: 14px; height: 14px; stroke-width: 2.3; }
+    .refresh-btn:active { transform: scale(0.95); background: #1d4ed8; }
+    #all, #favP, #recP, #sb { max-width: 680px; margin-left: auto; margin-right: auto; }
+    #all > :first-child, .st-card:first-child { margin-top: 0; }
+    .st-card { background: var(--card-bg, #f8fafc); border: 1.5px solid var(--card-bd, rgba(14, 165, 233, 0.35)); border-radius: 5px; margin: 14px 12px; padding: 14px 12px 18px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03); }
+    .st-head { display: flex; justify-content: flex-start; align-items: center; padding: 0 2px 12px; }
+    .st-title { font-size: 13.5px; font-weight: 800; letter-spacing: 0.14em; color: var(--sc, #1e3a8a); text-transform: uppercase; line-height: 1.25; }
+    .st-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px; align-items: stretch; }
+    .ch { min-height: 52px; height: 100%; padding: 8px 6px; display: flex; align-items: center; justify-content: center; text-align: center; border-radius: 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.03em; line-height: 1.25; text-transform: uppercase; background: var(--bg, #0ea5e9); border: 0; color: #ffffff; cursor: pointer; box-shadow: 0 3px 8px rgba(15, 23, 42, 0.13); transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease; }
+    .ch.sm { font-size: 9.8px; line-height: 1.22; padding: 7px 5px; }
+    .ch span { display: block; width: 100%; overflow-wrap: break-word; word-break: normal; }
+    .ch:active { transform: scale(0.96); opacity: 0.92; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12); }
+    #mini { position: fixed; bottom: 74px; left: 10px; right: 10px; max-width: 660px; margin: 0 auto; background: rgba(20, 83, 45, 0.92); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1.5px solid rgba(239, 68, 68, 0.72); color: #ffffff; padding: 10px 14px; border-radius: 14px; display: none; justify-content: space-between; align-items: center; gap: 10px; z-index: 50; box-shadow: 0 8px 26px rgba(0, 0, 0, 0.36); cursor: pointer; }
+    .mini-meta { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; flex: 1; gap: 1px; }
+    #sN { display: inline-block; max-width: 100%; font-size: 13.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: linear-gradient(180deg, #ffffff 38%, #ec0ef0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+    .mini-sub { display: inline-block; max-width: 100%; font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(180deg, #ffffff 38%, #6ce2f3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+    #full { position: fixed; inset: 0; background: linear-gradient(180deg, #f7e616 0%, #9cf238 36%, #39f01a 68%, #10d978 100%); color: #ffffff; display: none; flex-direction: column; justify-content: space-between; padding: 0 0 32px; z-index: 99; overflow-y: auto; }
+    .f-header-bar { width: 100%; height: 54px; padding: 0 16px; background: rgba(194, 65, 12, 0.85); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.18); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; position: relative; z-index: 2; }
+    #fHeaderTitle { display: inline-block; background: linear-gradient(180deg, #ffffff 38%, #50ecaa 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.92); } }
+    .f-bottom-dock { width: 100%; margin-top: auto; padding-bottom: 12px; position: relative; z-index: 2; }
+    .f-info-row { position: relative; display: flex; align-items: flex-end; justify-content: center; padding: 0 16px 12px; min-height: 92px; }
+    .f-radio-ico { position: absolute; left: 12px; bottom: 10px; width: 52px; height: 64px; background: transparent; display: flex; align-items: flex-end; justify-content: flex-start; pointer-events: none; }
+    .f-radio-ico svg { width: 52px; height: 64px; display: block; }
+    .f-info-text { display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; text-align: center; min-width: 0; width: 100%; padding: 8px 72px 0; gap: 6px; }
+    #fN { display: inline-block; filter: drop-shadow(0 1px 3px rgba(15, 23, 42, 0.65)); font-family: "Inter", system-ui, sans-serif; font-style: normal; font-size: 14px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 4px; line-height: 1.25; white-space: nowrap; max-width: 100%; text-align: center; background: linear-gradient(180deg, #ffffff 38%, #ec0ef0 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+    #st { display: inline-block; filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.6)); font-size: 13px; font-style: normal; font-weight: 700; padding: 2px 10px; line-height: 1.3; text-align: center; background: linear-gradient(180deg, #ffffff 38%, #6ce2f3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+    #st.status-offline { background: rgba(220, 38, 38, 0.28); -webkit-background-clip: border-box; background-clip: border-box; color: #fecaca; -webkit-text-fill-color: #fecaca; border-radius: 999px; padding: 3px 12px; }
+    #st.status-live { background: linear-gradient(180deg, #ffffff 38%, #6ce2f3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; padding: 2px 10px; }
+    .f-red-line { position: relative; width: 100%; height: 1.5px; background: #ef4444; margin: 0 0 18px; transition: background 0.3s ease; }
+    #full.playing .f-red-line { height: 2.4px; background: linear-gradient(90deg, #ff0055, #ff8800, #ffd500, #00e676, #00b0ff, #7c4dff, #ff0055); background-size: 200% 100%; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.18); animation: lineFlow 1.4s linear infinite; }
+    @keyframes lineFlow { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+    .f-controls { width: 100%; max-width: 460px; margin: 0 auto; display: flex; justify-content: center; align-items: center; padding: 0 16px; }
+    .btns-main { width: 100%; display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .f-btn { width: 40px; height: 40px; flex-shrink: 0; border: 2px solid #3b82f6; border-radius: 50%; background: #ffffff; color: #2563eb; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease; }
+    .f-btn:active { transform: scale(0.92); background: #eff6ff; }
+    .f-btn svg { width: 20px; height: 20px; stroke-width: 2.4; }
+    .play-wrap { position: relative; width: 66px; height: 66px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; }
+    .p-wave { position: absolute; inset: 4px; border-radius: 50%; border: 2.5px solid rgba(108, 226, 243, 0.75); opacity: 0; pointer-events: none; z-index: 1; }
+    .p-wave.w2 { border-color: rgba(236, 14, 240, 0.65); }
+    .p-wave.w3 { border-color: rgba(80, 236, 170, 0.7); }
+    #full.playing .p-wave.w1 { animation: spPulse 2s ease-out 0s infinite; }
+    #full.playing .p-wave.w2 { animation: spPulse 2s ease-out 0.7s infinite; }
+    #full.playing .p-wave.w3 { animation: spPulse 2s ease-out 1.4s infinite; }
+    .play-ring { position: absolute; inset: 0; border-radius: 50%; padding: 2.2px; background: conic-gradient(from 0deg, #7c3aed 0deg 120deg, #ef4444 120deg 240deg, #ffffff 240deg 360deg); -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    #full.connecting .play-ring { opacity: 1; animation: spinRing 0.75s linear infinite; }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .f-btn-play { width: 54px; height: 54px; border: 0; border-radius: 50%; background: #38bdf8; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 4px 14px rgba(56, 189, 248, 0.38); transition: transform 0.15s ease, background-color 0.15s ease; position: relative; z-index: 2; }
+    .f-btn-play.is-playing { background: #ef4444; color: #ffffff; box-shadow: 0 4px 14px rgba(239, 68, 68, 0.38); }
+    .f-btn-play.is-closed { background: #38bdf8; color: #ffffff; }
+    .f-btn-play:active { transform: scale(0.92); }
+    .f-btn-play svg { width: 24px; height: 24px; }
+    .f-pill-btn { width: 44px; height: 44px; flex-shrink: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: #f43f5e; color: #ffffff; box-shadow: 0 3px 10px rgba(244, 63, 94, 0.32); cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease; }
+    .f-pill-btn.btn-rec { width: 44px; height: 44px; border-radius: 50%; background: #f43f5e; color: #ffffff; box-shadow: 0 3px 10px rgba(244, 63, 94, 0.32); }
+    .f-pill-btn:active { transform: scale(0.92); }
+    .f-pill-btn svg { width: 22px; height: 22px; stroke-width: 2.1; }
+    .f-pill-btn span { display: none; }
+    .f-pill-btn.fav-on { background: #2563eb; color: #ffffff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35); }
+    .f-pill-btn.rec-on { background: #dc2626; color: #ffffff; animation: pulseDot 1.2s infinite; }
+    .b { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(20, 83, 45, 0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; justify-content: center; height: 64px; border-top: 1px solid rgba(255, 255, 255, 0.2); box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2); z-index: 40; padding: 4px 8px; }
+    .tab { flex: 1; max-width: 170px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 700; color: #cbd5e1; cursor: pointer; border-radius: 14px; transition: all 0.2s ease; user-select: none; }
+    .tab .ico { width: 42px; height: 26px; display: flex; align-items: center; justify-content: center; border-radius: 13px; transition: all 0.2s ease; }
+    .tab svg { width: 20px; height: 20px; stroke-width: 2; transition: transform 0.2s ease; }
+    .tab.on { color: #ffffff; }
+    .tab.on .ico { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    .tab.on svg { stroke-width: 2.3; transform: scale(1.04); }
+    .tab:active .ico { transform: scale(0.92); }
+    .btn-clear { width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(239, 68, 68, 0.2); background: rgba(239, 68, 68, 0.08); color: #dc2626; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.18s ease; flex-shrink: 0; }
+    .btn-clear:hover { background: #dc2626; color: #ffffff; border-color: #dc2626; box-shadow: 0 2px 8px rgba(220, 38, 38, 0.25); }
+    .btn-clear:active { transform: scale(0.92); }
+    .btn-clear svg { width: 16px; height: 16px; stroke-width: 2.2; }
+    .item { background: rgba(255, 255, 255, 0.94); padding: 12px 14px; border-radius: 14px; margin: 8px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-weight: 700; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08); cursor: pointer; transition: transform 0.12s ease; }
+    .item:first-child { margin-top: 0; }
+    .item:active { transform: scale(0.99); }
+    .rec-play-badge, .fav-badge { display: inline-flex; align-items: center; gap: 10px; min-width: 0; flex: 1; overflow: hidden; }
+    .rec-title, .fav-title { font-size: 13.5px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rec-dot { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; background: rgba(0, 0, 128, 0.1); color: #000080; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+    .fav-dot { width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px; background: linear-gradient(135deg, rgba(244, 63, 94, 0.14), rgba(225, 29, 72, 0.08)); color: #e11d48; display: inline-flex; align-items: center; justify-content: center; }
+    .fav-dot svg { width: 16px; height: 16px; }
+    .item.rec-active .rec-dot { background: #000080; color: #ffffff; }
+    #sb { display: none; padding: 0 12px 10px; }
+    .search-wrap { position: relative; display: flex; align-items: center; }
+    #sb input { width: 100%; padding: 11px 42px 11px 16px; border-radius: 14px; border: 1px solid rgba(15, 23, 42, 0.12); background: #ffffff; font-size: 14px; outline: none; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04); transition: border-color 0.2s; }
+    #sb input:focus { border-color: #312e81; }
+    #qClear { position: absolute; right: 8px; width: 28px; height: 28px; border-radius: 8px; border: 0; background: rgba(15, 23, 42, 0.07); color: #475569; display: none; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s ease; }
+    #qClear:hover { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+    #qClear svg { width: 14px; height: 14px; stroke-width: 2.3; }
+    #splash { position: fixed; inset: 0; z-index: 999; background: linear-gradient(165deg, #f7e616 0%, #9cf238 36%, #39f01a 68%, #10d978 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; transition: opacity 0.55s ease, visibility 0.55s ease; cursor: pointer; }
+    #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .sp-logo-wrap { position: relative; width: 124px; height: 124px; display: flex; align-items: center; justify-content: center; }
+    .sp-ring { position: absolute; inset: 0; border-radius: 50%; border: 2.5px solid rgba(108, 226, 243, 0.55); animation: spPulse 2s ease-out infinite; }
+    .sp-ring.r2 { border-color: rgba(236, 14, 240, 0.45); animation-delay: 0.7s; }
+    .sp-ring.r3 { border-color: rgba(80, 236, 170, 0.45); animation-delay: 1.4s; }
+    @keyframes spPulse { 0% { transform: scale(0.75); opacity: 0.95; } 100% { transform: scale(1.55); opacity: 0; } }
+    .sp-badge { position: relative; z-index: 2; width: 92px; height: 92px; border-radius: 26px; background: rgba(255, 255, 255, 0.12); border: 1.5px solid rgba(255, 255, 255, 0.28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32); animation: spFloat 2.2s ease-in-out infinite; }
+    @keyframes spFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .sp-badge svg { width: 58px; height: 66px; display: block; }
+    .sp-title { font-size: 26px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; background: linear-gradient(180deg, #ffffff 38%, #50ecaa 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+    .sp-sub { font-size: 12.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; background: linear-gradient(180deg, #ffffff 38%, #6ce2f3 100%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; margin-top: -8px; }
+    .sp-eq { display: inline-flex; align-items: flex-end; gap: 5px; height: 24px; margin-top: 6px; }
+    .sp-eq span { width: 4px; border-radius: 999px; background: linear-gradient(180deg, #ffffff 20%, #ec0ef0 100%); animation: spEq 0.9s ease-in-out infinite; }
+    .sp-eq span:nth-child(1) { height: 10px; animation-delay: 0s; }
+    .sp-eq span:nth-child(2) { height: 20px; animation-delay: 0.15s; }
+    .sp-eq span:nth-child(3) { height: 24px; animation-delay: 0.3s; }
+    .sp-eq span:nth-child(4) { height: 16px; animation-delay: 0.45s; }
+    .sp-eq span:nth-child(5) { height: 12px; animation-delay: 0.6s; }
+    @keyframes spEq { 0%, 100% { transform: scaleY(0.45); opacity: 0.7; } 50% { transform: scaleY(1); opacity: 1; } }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+</head>
+<body>
+  <div id="splash" onclick="hideSplash()">
+    <div class="sp-logo-wrap">
+      <span class="sp-ring"></span>
+      <span class="sp-ring r2"></span>
+      <span class="sp-ring r3"></span>
+      <div class="sp-badge">
+        <svg viewBox="0 0 58 68" fill="none"><defs><linearGradient id="spRadBody" x1="2" y1="24" x2="54" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38bdf8" /><stop offset="100%" stop-color="#6366f1" /></linearGradient></defs><line x1="12" y1="24" x2="43" y2="5" stroke="#6ce2f3" stroke-width="2.6" stroke-linecap="round" /><circle cx="44" cy="5" r="2.8" fill="#ec0ef0" /><path d="M48 8c2.2 2 2.2 5.2 0 7.2" stroke="#50ecaa" stroke-width="1.9" stroke-linecap="round" /><path d="M52 5.5c3.2 3.2 3.2 8.2 0 11.4" stroke="#6ce2f3" stroke-width="1.7" stroke-linecap="round" /><rect x="2" y="24" width="52" height="39" rx="7" fill="url(#spRadBody)" stroke="#ffffff" stroke-width="1.6" /><rect x="7" y="29" width="42" height="7" rx="2.2" fill="#e0f2fe" /><line x1="10" y1="32.5" x2="46" y2="32.5" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="2 2" /><line x1="26" y1="29.4" x2="26" y2="35.6" stroke="#ef4444" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="49" r="8.2" fill="#0f172a" stroke="#e0f2fe" stroke-width="1.5" /><circle cx="16" cy="49" r="4.2" fill="#38bdf8" /><circle cx="16" cy="49" r="1.6" fill="#ffffff" /><circle cx="34" cy="49" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.2" /><circle cx="45" cy="49" r="4" fill="#fde047" stroke="#0f172a" stroke-width="1.2" /><rect x="8" y="63" width="7" height="3.5" rx="1.2" fill="#cbd5e1" /><rect x="41" y="63" width="7" height="3.5" rx="1.2" fill="#cbd5e1" /></svg>
+      </div>
+    </div>
+    <div class="sp-title">AKASHVANI LIVE</div>
+    <div class="sp-sub">ALL INDIA RADIO • LIVE</div>
+    <div class="sp-eq" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+  </div>
+  <div class="h">
+    <span class="h-title">📡 AKASHVANI LIVE</span>
+    <div class="h-actions">
+      <button class="refresh-btn" onclick="load()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path></svg>Refresh</button>
+    </div>
+  </div>
+  <div id="sb"><div class="search-wrap"><input id="q" placeholder="Search stations..." onkeyup="srch()" oninput="toggleClear()" /><button id="qClear" onclick="clearSearch()" title="Clear" aria-label="Clear search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div></div>
+  <div id="all"></div><div id="favP" style="display:none"></div><div id="recP" style="display:none"></div>
+  <div id="mini" onclick="opF()"><div class="mini-meta"><b id="sN" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Station</b><span id="miniSt" class="mini-sub">Ready</span></div><div style="display:flex;gap:8px;align-items:center"><button id="mP" onclick="event.stopPropagation();tog()" style="width:36px;height:36px;border-radius:50%;border:0;background:#2ea3f2;color:#fff;cursor:pointer;font-size:14px">❚❚</button><button class="btn-clear" onclick="event.stopPropagation();cls()" title="Close" aria-label="Close player"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button></div></div>
+  <div id="full">
+    <div class="f-header-bar"><button onclick="minF()" title="Mini Player" aria-label="Minimize to Mini Player" style="position:absolute;left:12px;width:36px;height:36px;border-radius:10px;border:0;background:rgba(255,255,255,0.16);color:#ffffff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button><span id="fHeaderTitle">AKASHVANI LIVE</span></div>
+    <div class="f-bottom-dock">
+      <div class="f-info-row">
+        <div class="f-radio-ico" aria-hidden="true"><svg viewBox="0 0 58 68" fill="none"><defs><linearGradient id="radBody" x1="2" y1="24" x2="54" y2="62" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#0ea5e9" /><stop offset="100%" stop-color="#6366f1" /></linearGradient></defs><line x1="12" y1="24" x2="43" y2="5" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round" /><circle cx="44" cy="5" r="2.6" fill="#f43f5e" /><path d="M48 8c2.2 2 2.2 5.2 0 7.2" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" /><path d="M52 5.5c3.2 3.2 3.2 8.2 0 11.4" stroke="#818cf8" stroke-width="1.6" stroke-linecap="round" /><rect x="2" y="24" width="52" height="39" rx="7" fill="url(#radBody)" stroke="#1e293b" stroke-width="1.5" /><rect x="7" y="29" width="42" height="7" rx="2.2" fill="#e0f2fe" /><line x1="10" y1="32.5" x2="46" y2="32.5" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="2 2" /><line x1="26" y1="29.4" x2="26" y2="35.6" stroke="#ef4444" stroke-width="2" stroke-linecap="round" /><circle cx="16" cy="49" r="8.2" fill="#0f172a" stroke="#e0f2fe" stroke-width="1.5" /><circle cx="16" cy="49" r="4.2" fill="#38bdf8" /><circle cx="16" cy="49" r="1.6" fill="#ffffff" /><circle cx="34" cy="49" r="4" fill="#ffffff" stroke="#0f172a" stroke-width="1.2" /><circle cx="45" cy="49" r="4" fill="#fde047" stroke="#0f172a" stroke-width="1.2" /><rect x="8" y="63" width="7" height="3.5" rx="1.2" fill="#334155" /><rect x="41" y="63" width="7" height="3.5" rx="1.2" fill="#334155" /></svg></div>
+        <div class="f-info-text"><h2 id="fN">Station</h2><span id="st">Ready</span></div>
+      </div>
+      <div class="f-red-line"></div>
+      <div class="f-controls"><div class="btns-main">
+        <button id="lB" class="f-pill-btn" onclick="lk()" title="Favorite" aria-label="Favorite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg><span>Favorites</span></button>
+        <button class="f-btn" onclick="prv()" title="Previous station" aria-label="Previous station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+        <div class="play-wrap"><span class="p-wave w1" aria-hidden="true"></span><span class="p-wave w2" aria-hidden="true"></span><span class="p-wave w3" aria-hidden="true"></span><div class="play-ring"></div><button id="pB" class="f-btn-play" onclick="tog()" title="Play / Pause" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg></button></div>
+        <button class="f-btn" onclick="nxt()" title="Next station" aria-label="Next station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg></button>
+        <button id="rB" class="f-pill-btn btn-rec" onclick="rc()" title="Record" aria-label="Record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg><span>Record</span></button>
+      </div></div>
+    </div>
+  </div>
+  <div class="b">
+    <div class="tab on" id="t1" onclick="pg('st')"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"></path><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"></path><circle cx="12" cy="12" r="2"></circle><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"></path><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"></path></svg></div><span>Stations</span></div>
+    <div class="tab" id="t2" onclick="pg('fv')"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg></div><span>Favorites</span></div>
+    <div class="tab" id="t3" onclick="pg('sr')"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></div><span>Search</span></div>
+    <div class="tab" id="t4" onclick="pg('rc')"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg></div><span>Recordings</span></div>
+  </div>
+  <audio id="A" playsinline></audio>
+  <audio id="R" playsinline></audio>
+  <script>
+    const CLEAR_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>`;
+    const PLAY_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>`;
+    const PAUSE_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>`;
+    const HEART_SVG = (filled) => `<svg viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg><span>${filled ? "Favorited" : "Favorite"}</span>`;
+    const REC_IDLE_SVG = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg><span>Record</span>`;
+    const REC_STOP_SVG = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg><span>Stop</span>`;
+    const DEFAULT_RAW_STATIONS = [
+      { name: "Akashvani Ambikapur", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio086/playlist.m3u8", state: "CHHATTISGARH", epg_id: "cg_1" },
+      { name: "Akashvani Bilaspur", stream_url: "https://radio.wavespb.com/live/10dd6162d75fb6a4/10dd6162d75fb6a4.m3u8", state: "CHHATTISGARH", epg_id: "cg_2" },
+      { name: "Akashvani Jagdalpur", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio201/playlist.m3u8", state: "CHHATTISGARH", epg_id: "cg_3" },
+      { name: "Akashvani Raigarh", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio196/playlist.m3u8", state: "CHHATTISGARH", epg_id: "cg_4" },
+      { name: "Akashvani Chhattisgarh", stream_url: "https://radio.wavespb.com/live/5ed52a2deec8534e/5ed52a2deec8534e.m3u8", state: "CHHATTISGARH", epg_id: "cg_5" },
+      { name: "Akashvani Raipur", stream_url: "https://radio.wavespb.com/live/5ed52a2deec8534e/5ed52a2deec8534e.m3u8", state: "CHHATTISGARH", epg_id: "cg_6" },
+      { name: "Akashvani Saraipali", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio279/playlist.m3u8", state: "CHHATTISGARH", epg_id: "cg_7" },
+      { name: "Akashvani Port Blair", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio009/playlist.m3u8", state: "ANDAMAN NICOBAR", epg_id: "an_1" },
+      { name: "Vividh Bharati Vijayapuram", stream_url: "https://radio.wavespb.com/live/146ed6ec6dea5a24/146ed6ec6dea5a24.m3u8", state: "ANDAMAN NICOBAR", epg_id: "an_2" },
+      { name: "Akashvani Indore", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio045/playlist.m3u8", state: "MADHYA PRADESH", epg_id: "mp_1" },
+      { name: "Akashvani Bhopal", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio022/playlist.m3u8", state: "MADHYA PRADESH", epg_id: "mp_2" },
+      { name: "Akashvani Gwalior", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio043/playlist.m3u8", state: "MADHYA PRADESH", epg_id: "mp_3" },
+      { name: "Akashvani Lucknow", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio055/playlist.m3u8", state: "UTTAR PRADESH", epg_id: "up_1" },
+      { name: "Akashvani Varanasi", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio056/playlist.m3u8", state: "UTTAR PRADESH", epg_id: "up_2" },
+      { name: "Akashvani Prayagraj", stream_url: "https://air.pc.cdn.bitgravity.com/air/live/pbaudio057/playlist.m3u8", state: "UTTAR PRADESH", epg_id: "up_3" },
+      { name: "Live News 24x7", stream_url: "https://d3r9rhourdc02u.cloudfront.net/assets/radio/airdelhi01/air001_Auto.m3u8", state: "NATIONAL", epg_id: "nat_1" },
+      { name: "FM Gold Delhi", stream_url: "https://d3r9rhourdc02u.cloudfront.net/assets/radio/airdelhi03/air003_Auto.m3u8", state: "DELHI", epg_id: "del_1" }
+    ];
+    function mapStations(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.map((s, i) => ({ id: String(s.epg_id || s.id || i), n: String(s.name || s.n || "").replace(/Akashvani |Akashwani |VBS /gi, "").trim() || ("Station " + (i + 1)), st: String(s.state || s.st || "NATIONAL").toUpperCase().trim(), u: String(s.stream_url || s.u || "").trim() })).filter(s => s.u);
+    }
+    const A = document.getElementById("A");
+    const R = document.getElementById("R");
+    let all = mapStations(DEFAULT_RAW_STATIONS);
+    let ord = []; let cur = null; let favs = []; let recs = []; let isR = 0; let rT = null; let rS = 0; let playingRec = -1; let curTab = "st"; let recMode = ""; let pcmChunks = []; let audioCtx = null; let mediaSrc = null; let recNode = null; let recGain = null; let recStopDur = 0; let recActiveStation = ""; let hlsInst = null; let connectTimer = null; let nativeFallbackTimer = null; let retryTimer = null; let streamRetry = 0; let nativePlaying = false; let exoPlaying = false; let androidAudioPlaying = false; let wasOffline = false; let netPoll = null; let playNetPoll = null;
+    try { favs = JSON.parse(localStorage.getItem("favs") || "[]"); if (!Array.isArray(favs)) favs = []; } catch (e) { favs = []; }
+    const PILL_FILLS = ["#0ea5e9", "#7c3aed", "#e11d48", "#1e3a8a", "#16a34a", "#d97706", "#be185d", "#0f766e", "#4f46e5"];
+    const CARD_THEMES = [
+      { bg: "rgba(239, 246, 255, 0.92)", bd: "rgba(59, 130, 246, 0.38)", title: "#1e3a8a" },
+      { bg: "rgba(255, 241, 242, 0.92)", bd: "rgba(244, 63, 94, 0.38)", title: "#be123c" },
+      { bg: "rgba(240, 253, 244, 0.92)", bd: "rgba(34, 197, 94, 0.38)", title: "#15803d" },
+      { bg: "rgba(250, 245, 255, 0.92)", bd: "rgba(168, 85, 247, 0.38)", title: "#6d28d9" },
+      { bg: "rgba(254, 252, 232, 0.94)", bd: "rgba(245, 158, 11, 0.42)", title: "#b45309" },
+      { bg: "rgba(240, 249, 255, 0.92)", bd: "rgba(14, 165, 233, 0.38)", title: "#0369a1" },
+      { bg: "rgba(255, 241, 242, 0.92)", bd: "rgba(225, 29, 72, 0.35)", title: "#9f1239" },
+      { bg: "rgba(236, 253, 245, 0.92)", bd: "rgba(16, 185, 129, 0.38)", title: "#047857" }
+    ];
+    function show(list) {
+      const g = {}; (list || []).forEach(s => { (g[s.st] = g[s.st] || []).push(s); });
+      ord = []; let h = "";
+      const keys = Object.keys(g).sort((a, b) => { const aCG = (a === "CHHATTISGARH" || a === "CHHATISGARH"); const bCG = (b === "CHHATTISGARH" || b === "CHHATISGARH"); if (aCG && !bCG) return -1; if (!aCG && bCG) return 1; return a.localeCompare(b); });
+      keys.forEach((st, stIdx) => {
+        const stList = g[st];
+        const th = CARD_THEMES[stIdx % CARD_THEMES.length];
+        h += `<div class="st-card" style="--card-bg:${th.bg};--card-bd:${th.bd}">`;
+        h += `<div class="st-head"><span class="st-title" style="--sc:${th.title}">${st}</span></div>`;
+        h += `<div class="st-grid">`;
+        stList.forEach((s, idx) => {
+          ord.push(s);
+          const bg = PILL_FILLS[idx % PILL_FILLS.length];
+          const dispName = String(s.n || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/shanti\s*niketan/gi, "SHANTI<br>NIKETAN");
+          const smCls = s.n.length > 15 ? " sm" : "";
+          h += `<button type="button" class="ch${smCls}" style="--bg:${bg}" onclick="play('${s.id}')"><span>${dispName}</span></button>`;
+        });
+        h += `</div></div>`;
+      });
+      document.getElementById("all").innerHTML = h || `<div style="text-align:center;padding:36px 20px;color:#e2e8f0;font-weight:700">No stations found</div>`;
+    }
+    show(all);
+    function setStatus(text, kind) { const stEl = document.getElementById("st"); const miniSt = document.getElementById("miniSt"); if (!stEl) return; stEl.innerText = text; stEl.classList.remove("status-live", "status-offline"); if (miniSt) miniSt.innerText = text; if (kind === "live") stEl.classList.add("status-live"); else if (kind === "offline") stEl.classList.add("status-offline"); }
+    function setConnectingUI(connecting) { document.getElementById("full").classList.toggle("connecting", !!connecting); }
+    function setPlayUI(playing, closed = false) { updateMediaSession(cur, playing); try { if (window.AndroidPlayer && typeof window.AndroidPlayer.onState === "function") window.AndroidPlayer.onState(!!playing, cur ? cur.n : "", cur ? cur.st : ""); } catch (e) {} const mp = document.getElementById("mP"); const pb = document.getElementById("pB"); if (mp) { mp.innerText = playing ? "❚❚" : "▶"; mp.style.background = playing ? "#dc2626" : "#2563eb"; } if (pb) { pb.innerHTML = playing ? PAUSE_SVG : PLAY_SVG; pb.classList.toggle("is-playing", !!playing); pb.classList.toggle("is-closed", !playing && !!closed); } document.getElementById("full").classList.toggle("playing", !!playing); }
+    function setFavUI(isFav) { const lb = document.getElementById("lB"); if (!lb) return; lb.innerHTML = HEART_SVG(!!isFav); lb.classList.toggle("fav-on", !!isFav); }
+    function resetRecUI() { clearInterval(rT); isR = 0; const rb = document.getElementById("rB"); if (rb) { rb.innerHTML = REC_IDLE_SVG; rb.classList.remove("rec-on"); } }
+    function saveRecording(blob, stationName, duration) { if (!blob || !blob.size) return false; recs.unshift({ n: stationName, d: duration, b: URL.createObjectURL(blob) }); if (curTab === "rc") pg("rc"); return true; }
+    const JSON_URL = "https://raw.githubusercontent.com/shribhagat782-bit/Json_data/main/akashvani_stations_v2.json";
+    function showBackOnline() { let el = document.getElementById("netToast"); if (!el) { el = document.createElement("div"); el.id = "netToast"; el.style.cssText = "position:fixed;top:60px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:6px 15px;border-radius:999px;font-size:12px;font-weight:700;z-index:9999;box-shadow:0 4px 12px rgba(0,0,0,0.18);transition:opacity 0.3s"; document.body.appendChild(el); } el.textContent = "Back online"; el.style.opacity = "1"; clearTimeout(el._t); el._t = setTimeout(() => { el.style.opacity = "0"; }, 2000); }
+    function mergeRemoteStations(remoteData) { const remoteMapped = mapStations(remoteData); if (!remoteMapped.length) return; const seen = new Set(remoteMapped.map(s => s.n.toLowerCase() + "|" + s.st.toLowerCase())); const extraDefaults = all.filter(s => !seen.has(s.n.toLowerCase() + "|" + s.st.toLowerCase())); all = [...remoteMapped, ...extraDefaults]; if (netPoll) { clearInterval(netPoll); netPoll = null; } if (wasOffline) { wasOffline = false; showBackOnline(); } if (curTab === "st") show(all); else if (curTab === "sr") srch(); }
+    async function load() { if (!all || !all.length) all = mapStations(DEFAULT_RAW_STATIONS); if (curTab === "st") show(all); if (navigator.onLine === false) { wasOffline = true; return; } try { const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null; const tid = ctrl ? setTimeout(() => ctrl.abort(), 3500) : null; const res = await fetch(JSON_URL, { cache: "no-store", signal: ctrl ? ctrl.signal : undefined }); if (tid) clearTimeout(tid); if (!res.ok) return; const data = await res.json(); if (Array.isArray(data) && data.length) mergeRemoteStations(data); } catch (e) {} }
+    function setOfflinePlayStatus() { wasOffline = true; clearConnectTimer(); clearNativeFallback(); setConnectingUI(false); setPlayUI(false, true); setStatus(navigator.onLine === false ? "Low Network Connection" : "Link Offline", "offline"); if (!playNetPoll) { playNetPoll = setInterval(() => { if (navigator.onLine !== false) { clearInterval(playNetPoll); playNetPoll = null; handleBackOnline(); } }, 2500); } }
+    function handleBackOnline() { if (playNetPoll) { clearInterval(playNetPoll); playNetPoll = null; } if (wasOffline) { wasOffline = false; showBackOnline(); if (cur && !hasNativeBridge() && !hasExoBridge()) startAudioStream(cur.u); } }
+    window.addEventListener("offline", () => { wasOffline = true; if (cur) setOfflinePlayStatus(); });
+    window.addEventListener("online", handleBackOnline);
+    function toTitleCase(str) { return String(str || "").trim().toLowerCase().replace(/\b\w/g, c => c.toUpperCase()); }
+    function fitStationName() { const box = document.getElementById("fN"); if (!box || !box.clientWidth) return; let fs = 14; box.style.fontSize = fs + "px"; while (box.scrollWidth > box.clientWidth && fs > 10) { fs -= 0.5; box.style.fontSize = fs + "px"; } }
+    function setStationTiles(name, stateName) { const up = String(name || "").trim().toUpperCase(); const stUp = String(stateName || "").trim().toUpperCase(); document.getElementById("fN").innerText = up; const ht = document.getElementById("fHeaderTitle"); if (ht) ht.innerText = stUp || "AKASHVANI LIVE"; requestAnimationFrame(fitStationName); }
+    function destroyHls() { if (hlsInst) { try { hlsInst.destroy(); } catch (e) {} hlsInst = null; } }
+    function clearConnectTimer() { if (connectTimer) { clearTimeout(connectTimer); connectTimer = null; } }
+    function clearNativeFallback() { if (nativeFallbackTimer) { clearTimeout(nativeFallbackTimer); nativeFallbackTimer = null; } }
+    function clearRetryTimer() { if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; } }
+    R.onended = () => { playingRec = -1; if (curTab === "rc") pg("rc"); };
+    A.onwaiting = () => { if (cur && !A.paused && !hasExoBridge() && !hasNativeBridge()) { if (navigator.onLine === false) { setOfflinePlayStatus(); return; } setConnectingUI(true); setStatus("Buffering (Slow Network)...", "connecting"); } };
+    A.onplaying = () => { clearConnectTimer(); clearNativeFallback(); clearRetryTimer(); streamRetry = 0; setConnectingUI(false); setPlayUI(true); setStatus("Live Playing", "live"); };
+    A.onerror = () => { if (!cur || hasExoBridge() || hasNativeBridge() || androidAudioPlaying) return; if (navigator.onLine !== false && streamRetry < 3) { streamRetry++; clearConnectTimer(); clearRetryTimer(); setConnectingUI(true); setPlayUI(false); setStatus("Weak Network • Retrying (" + streamRetry + "/3)...", "connecting"); retryTimer = setTimeout(() => { if (cur) startAudioStream(cur.u, true); }, 2200); return; } clearConnectTimer(); clearNativeFallback(); setConnectingUI(false); setPlayUI(false, true); setStatus(navigator.onLine === false ? "Low Network Connection" : "Link Offline", "offline"); };
+    function stopHtmlAudio() { clearRetryTimer(); destroyHls(); try { A.pause(); A.removeAttribute("src"); A.load(); } catch (e) {} if (androidAudioPlaying) { androidAudioPlaying = false; try { if (window.AndroidPlayer && typeof window.AndroidPlayer.stopNative === "function") window.AndroidPlayer.stopNative(); } catch (e) {} } }
+    function onAndroidNativeState(playing, msg, closed) { clearConnectTimer(); clearNativeFallback(); androidAudioPlaying = !!playing; setConnectingUI(!androidAudioPlaying && msg === "Connecting..."); setPlayUI(androidAudioPlaying, !!closed); if (msg) { const cleanMsg = (msg === "Stream Offline" || msg === "Low Network Connection" || (closed && !androidAudioPlaying && msg !== "Stopped")) ? (navigator.onLine === false ? "Low Network Connection" : "Link Offline") : msg; setStatus(cleanMsg, androidAudioPlaying ? "live" : (closed ? "offline" : (cleanMsg === "Connecting..." ? "connecting" : "paused"))); } }
+    function stopExoBridge() { if (!hasExoBridge()) return; try { if (typeof window.SketchwareExo.stopStream === "function") window.SketchwareExo.stopStream(); else if (typeof window.SketchwareExo.pauseStream === "function") window.SketchwareExo.pauseStream(); } catch (e) {} exoPlaying = false; }
+    function startAudioStream(url, isRetry) {
+      destroyHls(); clearConnectTimer(); clearRetryTimer();
+      if (!isRetry) streamRetry = 0;
+      if (navigator.onLine === false) { setOfflinePlayStatus(); return; }
+      if (!url || /^offline:\/\//i.test(url)) { setConnectingUI(false); setPlayUI(false, true); setStatus(navigator.onLine === false ? "Low Network Connection" : "Link Offline", "offline"); return; }
+      A.muted = false; A.volume = 1; setConnectingUI(true); setPlayUI(false); setStatus(isRetry ? ("Weak Network • Retrying (" + streamRetry + "/3)...") : "Connecting...", "connecting");
+      const enterLive = () => { clearConnectTimer(); clearNativeFallback(); clearRetryTimer(); streamRetry = 0; if (navigator.onLine === false) { setOfflinePlayStatus(); return; } setConnectingUI(false); setPlayUI(true); setStatus("Live Playing", "live"); };
+      const failPlay = (err) => {
+        if (!cur) return; clearConnectTimer();
+        const name = err && err.name ? err.name : "";
+        if (name !== "NotAllowedError" && navigator.onLine !== false && streamRetry < 3) {
+          streamRetry++;
+          setConnectingUI(true); setPlayUI(false); setStatus("Weak Network • Retrying (" + streamRetry + "/3)...");
+          retryTimer = setTimeout(() => { if (cur) startAudioStream(url, true); }, 2200);
+          return;
+        }
+        if (window.AndroidPlayer && typeof window.AndroidPlayer.playNative === "function") {
+          setConnectingUI(true); setPlayUI(false); setStatus("Connecting...", "connecting");
+          try { window.AndroidPlayer.playNative(url, cur.n); return; } catch (e) {}
+        }
+        setConnectingUI(false); setPlayUI(false, true);
+        setStatus(name === "NotAllowedError" ? "Tap Play Again" : (navigator.onLine === false ? "Low Network Connection" : "Link Offline"), "offline");
+      };
+      connectTimer = setTimeout(() => { if (!cur) return; if (navigator.onLine === false) { setOfflinePlayStatus(); return; } if (A.paused || A.readyState < 2) failPlay(); }, 25000);
+      const tryNativeAudio = () => { A.src = url; A.load(); A.play().then(enterLive).catch(failPlay); };
+      if (typeof Hls !== "undefined" && Hls.isSupported() && /\.m3u8(\?|$)/i.test(url)) {
+        try {
+          hlsInst = new Hls({
+            enableWorker: false,
+            lowLatencyMode: false,
+            backBufferLength: 0,
+            startLevel: 0,
+            abrEwmaDefaultEstimate: 64000,
+            maxBufferLength: 12,
+            maxMaxBufferLength: 24,
+            startFragPrefetch: true,
+            manifestLoadingTimeOut: 25000,
+            manifestLoadingMaxRetry: 5,
+            manifestLoadingRetryDelay: 1500,
+            levelLoadingTimeOut: 25000,
+            levelLoadingMaxRetry: 5,
+            levelLoadingRetryDelay: 1500,
+            fragLoadingTimeOut: 30000,
+            fragLoadingMaxRetry: 6,
+            fragLoadingRetryDelay: 1500
+          });
+          hlsInst.loadSource(url);
+          hlsInst.attachMedia(A);
+          hlsInst.on(Hls.Events.MANIFEST_PARSED, () => { A.play().then(enterLive).catch(failPlay); });
+          hlsInst.on(Hls.Events.ERROR, (ev, data) => {
+            if (data && data.fatal) {
+              if (data.type === Hls.ErrorTypes.NETWORK_ERROR && streamRetry < 3 && navigator.onLine !== false) {
+                streamRetry++;
+                setConnectingUI(true); setStatus("Weak Network • Retrying (" + streamRetry + "/3)...", "connecting");
+                try { hlsInst.startLoad(); return; } catch (e) {}
+              }
+              destroyHls();
+              tryNativeAudio();
+            }
+          });
+          return;
+        } catch (e) { tryNativeAudio(); return; }
+      }
+      tryNativeAudio();
+    }
+    function hasNativeBridge() { return !!(window.AppInventor && typeof window.AppInventor.setWebViewString === "function"); }
+    function onNativeState(playing, msg, closed) { clearNativeFallback(); clearConnectTimer(); nativePlaying = !!playing; setConnectingUI(false); setPlayUI(nativePlaying, !!closed); if (msg) setStatus(msg, nativePlaying ? "live" : (closed ? "offline" : "connecting")); }
+    function hasExoBridge() { return !!(window.SketchwareExo && typeof window.SketchwareExo.playStream === "function"); }
+    function onExoState(playing, msg, closed) { clearNativeFallback(); clearConnectTimer(); exoPlaying = !!playing; const isConn = (msg === "Connecting..."); setConnectingUI(isConn); setPlayUI(exoPlaying, !!closed); if (msg) setStatus(msg, exoPlaying ? "live" : (isConn ? "connecting" : "offline")); }
+    function play(id) {
+      const s = all.find(x => x.id == String(id)); if (!s) return; if (isR) rc(); if (playingRec !== -1 || !R.paused) { stopAnyRec(); playingRec = -1; if (curTab === "rc") pg("rc"); }
+      clearNativeFallback(); clearConnectTimer(); cur = s; document.getElementById("sN").innerText = s.n; setStationTiles(s.n, s.st); setFavUI(favs.some(f => f.id == s.id)); setPlayUI(false); setConnectingUI(true); setStatus("Connecting...", "connecting"); opF();
+      if (window.AndroidPlayer && typeof window.AndroidPlayer.playNative === "function") {
+        destroyHls(); try { A.pause(); A.removeAttribute("src"); } catch (e) {}
+        androidAudioPlaying = true;
+        try { window.AndroidPlayer.playNative(s.u, s.n); } catch (e) { androidAudioPlaying = false; startAudioStream(s.u); }
+        return;
+      }
+      if (hasExoBridge()) { destroyHls(); try { A.pause(); A.removeAttribute("src"); } catch (e) {} try { window.SketchwareExo.playStream(s.u, s.n); } catch (e) { startAudioStream(s.u); return; } nativeFallbackTimer = setTimeout(() => { if (!exoPlaying && cur && cur.id === s.id) { startAudioStream(s.u); } }, 5000); return; }
+      if (hasNativeBridge()) { destroyHls(); try { A.pause(); A.removeAttribute("src"); } catch (e) {} try { window.AppInventor.setWebViewString("PLAY|" + s.u + "|" + s.n); } catch (e) {} nativeFallbackTimer = setTimeout(() => { if (!nativePlaying && cur && cur.id === s.id) { startAudioStream(s.u); } }, 1100); return; }
+      startAudioStream(s.u);
+    }
+    function tog() {
+      if (!cur) return; clearNativeFallback(); clearConnectTimer();
+      const isConnectingNow = document.getElementById("full").classList.contains("connecting");
+      const isPlayingNow = androidAudioPlaying || (hasExoBridge() ? exoPlaying : (hasNativeBridge() ? nativePlaying : (document.getElementById("full").classList.contains("playing") || !A.paused)));
+      if (window.AndroidPlayer && typeof window.AndroidPlayer.toggleNative === "function") {
+        if (!R.paused) { R.pause(); playingRec = -1; }
+        try { window.AndroidPlayer.toggleNative(); } catch (e) {}
+        return;
+      }
+      if (hasExoBridge()) {
+        if (isPlayingNow || isConnectingNow) { stopExoBridge(); stopHtmlAudio(); setConnectingUI(false); setPlayUI(false); setStatus("Paused", "paused"); }
+        else { if (!R.paused) { R.pause(); playingRec = -1; } setPlayUI(false); setConnectingUI(true); setStatus("Connecting...", "connecting"); try { window.SketchwareExo.playStream(cur.u, cur.n); } catch (e) { startAudioStream(cur.u); return; } nativeFallbackTimer = setTimeout(() => { if (!exoPlaying && cur) { startAudioStream(cur.u); } }, 3000); }
+        return;
+      }
+      if (hasNativeBridge()) {
+        if (isPlayingNow || isConnectingNow) { try { window.AppInventor.setWebViewString("PAUSE"); } catch (e) {} nativePlaying = false; stopHtmlAudio(); setConnectingUI(false); setPlayUI(false); setStatus("Paused", "paused"); }
+        else { setPlayUI(false); setConnectingUI(true); setStatus("Connecting...", "connecting"); try { window.AppInventor.setWebViewString("PLAY|" + cur.u + "|" + cur.n); } catch (e) {} nativeFallbackTimer = setTimeout(() => { if (!nativePlaying && cur) { startAudioStream(cur.u); } }, 1100); }
+        return;
+      }
+      if (!isPlayingNow && !isConnectingNow) { if (!R.paused) { R.pause(); playingRec = -1; } setPlayUI(false); setConnectingUI(true); setStatus("Connecting...", "connecting"); startAudioStream(cur.u); }
+      else { stopHtmlAudio(); setConnectingUI(false); setPlayUI(false); setStatus("Paused", "paused"); }
+    }
+    function updateMediaSession(s, playing) { if (!("mediaSession" in navigator)) return; try { if (s) { navigator.mediaSession.metadata = new MediaMetadata({ title: s.n, artist: "AKASHVANI LIVE", album: s.st || "LIVE RADIO" }); navigator.mediaSession.playbackState = playing ? "playing" : "paused"; } else { navigator.mediaSession.metadata = null; navigator.mediaSession.playbackState = "none"; } } catch (e) {} }
+    if ("mediaSession" in navigator) { try { navigator.mediaSession.setActionHandler("play", () => { if (cur) tog(); }); navigator.mediaSession.setActionHandler("pause", () => { if (cur) tog(); }); navigator.mediaSession.setActionHandler("stop", () => cls()); navigator.mediaSession.setActionHandler("previoustrack", () => prv()); navigator.mediaSession.setActionHandler("nexttrack", () => nxt()); } catch (e) {} }
+    function isFullOpen() { const f = document.getElementById("full"); return !!(f && f.style.display !== "none" && getComputedStyle(f).display !== "none"); }
+    function syncFullBridge(open) { try { if (window.AndroidPlayer && typeof window.AndroidPlayer.setFullOpen === "function") window.AndroidPlayer.setFullOpen(!!open); } catch (e) {} }
+    function opF() { document.getElementById("mini").style.display = "none"; document.getElementById("full").style.display = "flex"; syncFullBridge(true); requestAnimationFrame(fitStationName); }
+    function minF() { document.getElementById("full").style.display = "none"; document.getElementById("mini").style.display = cur ? "flex" : "none"; syncFullBridge(false); }
+    function handleBack() { if (isFullOpen()) { minF(); return true; } return false; }
+    function handleAppBack() { return handleBack(); }
+    function cls() { if (isR) rc(); clearNativeFallback(); clearConnectTimer(); stopExoBridge(); if (hasNativeBridge()) { try { window.AppInventor.setWebViewString("STOP"); } catch (e) {} } nativePlaying = false; exoPlaying = false; stopHtmlAudio(); cur = null; setConnectingUI(false); setPlayUI(false); updateMediaSession(null, false); setStatus("Stopped", "paused"); document.getElementById("full").style.display = "none"; document.getElementById("mini").style.display = "none"; syncFullBridge(false); }
+    function nxt() { if (ord.length) { const i = cur ? ord.findIndex(x => x.id == cur.id) : -1; play(ord[(i + 1) % ord.length].id); } }
+    function prv() { if (ord.length) { const i = cur ? ord.findIndex(x => x.id == cur.id) : 0; play(ord[(i - 1 + ord.length) % ord.length].id); } }
+    function lk() { if (!cur) return; const i = favs.findIndex(f => f.id == cur.id); if (i >= 0) favs.splice(i, 1); else favs.push(cur); try { localStorage.setItem("favs", JSON.stringify(favs)); } catch (e) {} setFavUI(i < 0); if (curTab === "fv") pg("fv"); }
+    function fmtRecTime(sec) { const s = Math.max(0, Math.floor(sec || 0)); const h = Math.floor(s / 3600); const m = Math.floor((s % 3600) / 60); const r = s % 60; const mm = String(m).padStart(2, "0"); const ss = String(r).padStart(2, "0"); return h > 0 ? String(h).padStart(2, "0") + ":" + mm + ":" + ss : mm + ":" + ss; }
+    function restoreLiveStatus() { setTimeout(() => { if (cur && !isR) { const playingNow = nativePlaying || !A.paused || document.getElementById("full").classList.contains("playing"); setStatus(playingNow ? "Live Playing" : "Paused", playingNow ? "live" : "paused"); } }, 1500); }
+    function onNativeRecSaved(name, duration, fileUrl) { if (!fileUrl) { onNativeRecFailed("Recording empty"); return; } recs.unshift({ n: name || "Recording", d: Number(duration) || 0, b: fileUrl }); setStatus("Recording saved", "live"); restoreLiveStatus(); if (curTab === "rc") pg("rc"); }
+    function onNativeRecFailed(msg) { setStatus(msg || "Recording empty", "offline"); restoreLiveStatus(); }
+    function ensureAudioTap() { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === "suspended") { try { audioCtx.resume(); } catch (e) {} } if (!mediaSrc) { mediaSrc = audioCtx.createMediaElementSource(A); mediaSrc.connect(audioCtx.destination); } return audioCtx; }
+    function stopLiveTap() { if (mediaSrc && recNode) { try { mediaSrc.disconnect(recNode); } catch (e) {} } if (recNode) { try { recNode.onaudioprocess = null; recNode.disconnect(); } catch (e) {} recNode = null; } if (recGain) { try { recGain.disconnect(); } catch (e) {} recGain = null; } }
+    function encodeWav(chunks, sampleRate) { let totalLen = 0; for (let i = 0; i < chunks.length; i++) totalLen += chunks[i].length; if (!totalLen) return null; const buf = new ArrayBuffer(44 + totalLen * 2); const v = new DataView(buf); const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }; ws(0, "RIFF"); v.setUint32(4, 36 + totalLen * 2, true); ws(8, "WAVE"); ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, "data"); v.setUint32(40, totalLen * 2, true); let off = 44; for (let i = 0; i < chunks.length; i++) { const c = chunks[i]; for (let j = 0; j < c.length; j++) { const s = Math.max(-1, Math.min(1, c[j])); v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off += 2; } } return new Blob([buf], { type: "audio/wav" }); }
+    function createSampleWav(seconds) { const sr = 8000; const len = Math.max(1, Math.min(seconds || 3, 10)) * sr; const samples = new Float32Array(len); for (let i = 0; i < len; i++) samples[i] = Math.sin(2 * Math.PI * 440 * (i / sr)) * 0.1; return encodeWav([samples], sr); }
+    async function rc() {
+      if (!cur) return; const rb = document.getElementById("rB");
+      if (window.AndroidPlayer && typeof window.AndroidPlayer.startRec === "function") {
+        if (!isR) { isR = 1; rS = 0; rb.innerHTML = REC_STOP_SVG; rb.classList.add("rec-on"); setStatus("Recording: 00:00", "live"); rT = setInterval(() => { rS++; setStatus("Recording: " + fmtRecTime(rS), "live"); }, 1000); try { window.AndroidPlayer.startRec(cur.u, cur.n); } catch (e) {} }
+        else { const dur = Math.max(1, rS), stName = cur.n; resetRecUI(); setStatus("Saving recording...", "connecting"); try { window.AndroidPlayer.stopRec(stName, dur); } catch (e) {} }
+        return;
+      }
+      if (hasNativeBridge()) { if (!isR) { isR = 1; rS = 0; rb.innerHTML = REC_STOP_SVG; rb.classList.add("rec-on"); setStatus("Recording: 00:00", "live"); rT = setInterval(() => { rS++; setStatus("Recording: " + fmtRecTime(rS), "live"); }, 1000); try { window.AppInventor.setWebViewString("REC_START|" + cur.u + "|" + cur.n); } catch (e) {} } else { const dur = rS, stName = cur.n; resetRecUI(); setStatus("Saving recording...", "connecting"); try { window.AppInventor.setWebViewString("REC_STOP|" + stName + "|" + dur); } catch (e) {} } return; }
+      if (!isR) { isR = 1; rS = 0; recStopDur = 0; recActiveStation = cur.n; rb.innerHTML = REC_STOP_SVG; rb.classList.add("rec-on"); setStatus("Recording: 00:00", "live"); recMode = "wav"; pcmChunks = []; try { const ctx = ensureAudioTap(); if (ctx && mediaSrc && typeof ctx.createScriptProcessor === "function") { stopLiveTap(); recNode = ctx.createScriptProcessor(4096, 2, 1); recGain = ctx.createGain(); recGain.gain.value = 0; recNode.onaudioprocess = e => { if (!isR) return; const ch0 = e.inputBuffer.getChannelData(0); const ch1 = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : ch0; const mono = new Float32Array(ch0.length); for (let i = 0; i < ch0.length; i++) mono[i] = (ch0[i] + ch1[i]) * 0.5; pcmChunks.push(mono); }; mediaSrc.connect(recNode); recNode.connect(recGain); recGain.connect(ctx.destination); } } catch (e) {} rT = setInterval(() => { rS++; setStatus("Recording: " + fmtRecTime(rS), "live"); }, 1000); }
+      else { recStopDur = Math.max(1, rS); const stName = recActiveStation || cur.n; resetRecUI(); stopLiveTap(); let blob = null; if (recMode === "wav" && pcmChunks.length) { const sr = (audioCtx && audioCtx.sampleRate) || 44100; blob = encodeWav(pcmChunks, sr); } pcmChunks = []; if (!blob) blob = createSampleWav(recStopDur); const ok = saveRecording(blob, stName, recStopDur); setStatus(ok ? "Recording saved" : "Recording empty", ok ? "live" : "offline"); if (ok) restoreLiveStatus(); }
+    }
+    function stopAnyRec() { try { R.pause(); } catch (e) {} try { if (window.AndroidPlayer) { if (typeof window.AndroidPlayer.stopRecPlay === "function") window.AndroidPlayer.stopRecPlay(); else if (typeof window.AndroidPlayer.playRecFile === "function") window.AndroidPlayer.playRecFile(""); } } catch (e) {} }
+    function onNativeRecEnded() { playingRec = -1; if (curTab === "rc") pg("rc"); }
+    function playRec(idx) { const r = recs[idx]; if (!r) return; if (playingRec === idx) { stopAnyRec(); playingRec = -1; pg("rc"); return; } if (androidAudioPlaying && window.AndroidPlayer && typeof window.AndroidPlayer.toggleNative === "function") { try { window.AndroidPlayer.toggleNative(); } catch (e) {} } else if (!A.paused) { try { A.pause(); } catch (e) {} setConnectingUI(false); setPlayUI(false); setStatus("Paused", "paused"); } if ((/^content:\/\//i.test(r.b) || /^file:\/\//i.test(r.b)) && window.AndroidPlayer && typeof window.AndroidPlayer.playRecFile === "function") { try { window.AndroidPlayer.playRecFile(r.b); playingRec = idx; pg("rc"); } catch (e) { playingRec = -1; pg("rc"); } return; } R.src = r.b; R.load(); R.play().then(() => { playingRec = idx; pg("rc"); }).catch(() => { playingRec = -1; pg("rc"); }); }
+    function pg(p) {
+      curTab = p; window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0;
+      document.getElementById("all").style.display = (p === "st" || p === "sr") ? "block" : "none"; document.getElementById("sb").style.display = p === "sr" ? "block" : "none"; document.getElementById("favP").style.display = p === "fv" ? "block" : "none"; document.getElementById("recP").style.display = p === "rc" ? "block" : "none";
+      ["t1", "t2", "t3", "t4"].forEach((id, i) => { document.getElementById(id).classList.toggle("on", p === ["st", "fv", "sr", "rc"][i]); });
+      if (p === "st") show(all); if (p === "sr") srch();
+      if (p === "fv") { const FAV_HEART = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`; document.getElementById("favP").innerHTML = favs.length ? favs.map(f => `<div class="item" onclick="play('${f.id}')"><span class="fav-badge"><span class="fav-dot">${FAV_HEART}</span><span class="fav-title">${f.n}</span></span><button class="btn-clear" title="Remove" aria-label="Remove favorite" onclick="event.stopPropagation();favs=favs.filter(x=>x.id!='${f.id}');try{localStorage.setItem('favs',JSON.stringify(favs))}catch(e){}pg('fv')">${CLEAR_SVG}</button></div>`).join("") : "<p style='text-align:center;padding:36px 20px;color:#e2e8f0;font-weight:700'>No favorites yet</p>"; }
+      if (p === "rc") { const fmtRecName = n => String(n || "Recording").replace(/\.(mp3|m4a|aac|wav|webm|ogg)$/i, "").replace(/^(Akashvani|Akashwani|VBS)[_\s-]+/i, "").replace(/_\d{6,}.*$/, "").replace(/_/g, " ").trim(); document.getElementById("recP").innerHTML = recs.length ? recs.map((r, idx) => `<div class="item ${playingRec === idx ? "rec-active" : ""}" onclick="playRec(${idx})"><span class="rec-play-badge"><span class="rec-dot">${playingRec === idx ? "❚❚" : "▶"}</span><span class="rec-title">${fmtRecName(r.n)} (${fmtRecTime(r.d)})</span></span><button class="btn-clear" title="Remove" aria-label="Delete recording" onclick="event.stopPropagation();if(playingRec===${idx}){stopAnyRec();playingRec=-1}else if(playingRec>${idx}){playingRec--}recs.splice(${idx},1);pg('rc')">${CLEAR_SVG}</button></div>`).join("") : "<p style='text-align:center;padding:36px 20px;color:#e2e8f0;font-weight:700'>No recordings yet</p>"; }
+    }
+    function srch() { const q = document.getElementById("q").value.toLowerCase().trim(); show(q ? all.filter(s => s.n.toLowerCase().includes(q) || s.st.toLowerCase().includes(q)) : all); }
+    function toggleClear() { document.getElementById("qClear").style.display = document.getElementById("q").value ? "flex" : "none"; }
+    function clearSearch() { const q = document.getElementById("q"); q.value = ""; toggleClear(); srch(); q.focus(); }
+    function hideSplash() { const sp = document.getElementById("splash"); if (sp) sp.classList.add("hide"); }
+    setTimeout(hideSplash, 3000);
+    load();
+  </script>
+</body>
+</html>

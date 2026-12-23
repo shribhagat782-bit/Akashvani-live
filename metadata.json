@@ -1,0 +1,6 @@
+{
+  "name": "Akashvani Live",
+  "description": "Live All India Radio streaming app styled with a glowing neon blue-to-magenta player interface, state-wise stations, favorites, search, and live recording.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

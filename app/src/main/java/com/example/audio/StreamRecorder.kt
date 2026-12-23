@@ -24,6 +24,13 @@ import java.util.concurrent.TimeUnit
 /**
  * Captures live HLS (.m3u8) transport/audio segments or direct audio streams into
  * app-specific internal storage without requiring microphone or broad storage permissions.
+ *
+ * Key real-world fixes for All India Radio streams:
+ * - Resolves relative segment URLs against the FINAL HTTP-redirected playlist URL
+ *   (e.g., radio.wavespb.com -> d1cvqgmbcpg5yn.cloudfront.net).
+ * - Rejects non-media responses (e.g., #EXTM3U playlist text or HTML error pages).
+ * - Strips per-segment ID3v2 timestamp headers on ADTS AAC segments so concatenated
+ *   CloudFront recordings play cleanly and gaplessly in ExoPlayer and external players.
  */
 class StreamRecorder(private val context: Context) {
     private val httpClient = OkHttpClient.Builder()
@@ -45,6 +52,9 @@ class StreamRecorder(private val context: Context) {
     @Volatile
     private var resolvedOutputFile: File? = null
 
+    @Volatile
+    private var totalAudioBytesWritten = 0L
+
     private var recordJob: Job? = null
     private var startedAtMillis: Long = 0L
     private var activeStation: RadioStation? = null
@@ -53,6 +63,7 @@ class StreamRecorder(private val context: Context) {
         stopAndDiscard()
         stopRequested = false
         detectedEncryptedStream = false
+        totalAudioBytesWritten = 0L
 
         val dir = File(context.filesDir, "recordings").apply { mkdirs() }
         val safeName = station.name
@@ -98,6 +109,7 @@ class StreamRecorder(private val context: Context) {
         val station = activeStation
         val durationSec = ((System.currentTimeMillis() - startedAtMillis) / 1000L).coerceAtLeast(1L)
         val wasEncrypted = detectedEncryptedStream
+        val bytesWritten = totalAudioBytesWritten
         resolvedOutputFile = null
         activeStation = null
 
@@ -106,7 +118,7 @@ class StreamRecorder(private val context: Context) {
             return@withContext RecordingResult.Error("This stream is encrypted and cannot be recorded")
         }
 
-        if (file == null || station == null || !file.exists() || file.length() < 1024L) {
+        if (file == null || station == null || !file.exists() || bytesWritten < 1024L || file.length() < 1024L) {
             file?.delete()
             return@withContext RecordingResult.Error("Recording empty or stream interrupted")
         }
@@ -141,11 +153,17 @@ class StreamRecorder(private val context: Context) {
         resolvedOutputFile?.delete()
         resolvedOutputFile = null
         activeStation = null
+        totalAudioBytesWritten = 0L
     }
 
     fun deleteFile(path: String) {
         runCatching { File(path).delete() }
     }
+
+    private data class PlaylistFetchResult(
+        val body: String,
+        val finalUrl: String
+    )
 
     private suspend fun recordHlsStream(
         initialUrl: String,
@@ -160,13 +178,17 @@ class StreamRecorder(private val context: Context) {
 
         try {
             while (currentCoroutineContext().isActive && !stopRequested) {
-                val playlistText = fetchText(playlistUrl)
-                if (playlistText.isNullOrBlank()) {
+                val playlistRes = fetchPlaylist(playlistUrl)
+                if (playlistRes == null || playlistRes.body.isBlank()) {
                     delay(1200)
                     continue
                 }
 
-                val lines = playlistText.lineSequence()
+                // Always resolve relative URIs against the FINAL redirected URL!
+                val baseUrl = playlistRes.finalUrl
+                playlistUrl = baseUrl
+
+                val lines = playlistRes.body.lineSequence()
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }
                     .toList()
@@ -181,7 +203,7 @@ class StreamRecorder(private val context: Context) {
                     val streamInfIdx = lines.indexOfFirst { it.startsWith("#EXT-X-STREAM-INF") }
                     val variantLine = lines.drop(streamInfIdx + 1).firstOrNull { !it.startsWith("#") }
                     if (variantLine != null) {
-                        playlistUrl = resolveUrl(playlistUrl, variantLine)
+                        playlistUrl = resolveUrl(baseUrl, variantLine)
                         resolvedMaster = true
                         continue
                     }
@@ -195,7 +217,7 @@ class StreamRecorder(private val context: Context) {
                         val mapUriMatch = Regex("URI=\"([^\"]+)\"").find(mapLine)
                         val mapRel = mapUriMatch?.groupValues?.getOrNull(1)
                         if (!mapRel.isNullOrBlank()) {
-                            val initBytes = fetchBytes(resolveUrl(playlistUrl, mapRel))
+                            val initBytes = fetchMediaSegment(resolveUrl(baseUrl, mapRel))
                             if (initBytes != null && initBytes.isNotEmpty()) {
                                 if (fos == null) {
                                     val target = File(dir, "$baseName.mp4")
@@ -205,6 +227,7 @@ class StreamRecorder(private val context: Context) {
                                 }
                                 fos.write(initBytes)
                                 fos.flush()
+                                totalAudioBytesWritten += initBytes.size
                                 initSegmentWritten = true
                             }
                         }
@@ -213,7 +236,7 @@ class StreamRecorder(private val context: Context) {
 
                 val segmentUrls = lines
                     .filter { !it.startsWith("#") }
-                    .map { resolveUrl(playlistUrl, it) }
+                    .map { resolveUrl(baseUrl, it) }
 
                 val newSegments = segmentUrls.filter { it !in seenSegments }
                 val targets = if (seenSegments.isEmpty() && newSegments.size > 2) {
@@ -224,17 +247,22 @@ class StreamRecorder(private val context: Context) {
 
                 for (segUrl in targets) {
                     if (!currentCoroutineContext().isActive || stopRequested) return
-                    val bytes = fetchBytes(segUrl)
-                    if (bytes != null && bytes.isNotEmpty()) {
+                    val rawBytes = fetchMediaSegment(segUrl)
+                    if (rawBytes != null && rawBytes.isNotEmpty()) {
+                        // Strip Apple HLS per-segment ID3v2 timestamp header on ADTS AAC / MP3 chunks
+                        val cleanBytes = stripLeadingId3v2IfAdts(rawBytes)
+                        if (cleanBytes.isEmpty()) continue
+
                         if (fos == null) {
-                            val ext = sniffExtensionFromBytes(bytes, segUrl)
+                            val ext = sniffExtensionFromBytes(cleanBytes, segUrl)
                             val target = File(dir, "$baseName.$ext")
                             resolvedOutputFile?.delete()
                             resolvedOutputFile = target
                             fos = FileOutputStream(target, true)
                         }
-                        fos.write(bytes)
+                        fos.write(cleanBytes)
                         fos.flush()
+                        totalAudioBytesWritten += cleanBytes.size
                         seenSegments.add(segUrl)
                         if (seenSegments.size > 120) {
                             seenSegments.remove(seenSegments.first())
@@ -263,12 +291,15 @@ class StreamRecorder(private val context: Context) {
         try {
             call.execute().use { response ->
                 if (!response.isSuccessful) return
+                val ct = response.header("Content-Type").orEmpty().lowercase()
+                if (ct.contains("mpegurl") || ct.contains("text/html")) return
                 val stream = response.body?.byteStream() ?: return
                 val buffer = ByteArray(8192)
                 while (currentCoroutineContext().isActive && !stopRequested) {
                     val read = stream.read(buffer)
                     if (read == -1) break
                     fos.write(buffer, 0, read)
+                    totalAudioBytesWritten += read
                 }
                 fos.flush()
             }
@@ -277,7 +308,7 @@ class StreamRecorder(private val context: Context) {
         }
     }
 
-    private fun fetchText(url: String): String? {
+    private fun fetchPlaylist(url: String): PlaylistFetchResult? {
         if (stopRequested) return null
         val call = httpClient.newCall(
             Request.Builder()
@@ -289,7 +320,10 @@ class StreamRecorder(private val context: Context) {
         return try {
             runCatching {
                 call.execute().use { res ->
-                    if (res.isSuccessful) res.body?.string() else null
+                    if (!res.isSuccessful) return@use null
+                    val body = res.body?.string() ?: return@use null
+                    val finalUrl = res.request.url.toString()
+                    PlaylistFetchResult(body = body, finalUrl = finalUrl)
                 }
             }.getOrNull()
         } finally {
@@ -297,7 +331,7 @@ class StreamRecorder(private val context: Context) {
         }
     }
 
-    private fun fetchBytes(url: String): ByteArray? {
+    private fun fetchMediaSegment(url: String): ByteArray? {
         if (stopRequested) return null
         val call = httpClient.newCall(
             Request.Builder()
@@ -309,12 +343,53 @@ class StreamRecorder(private val context: Context) {
         return try {
             runCatching {
                 call.execute().use { res ->
-                    if (res.isSuccessful) res.body?.bytes() else null
+                    if (!res.isSuccessful) return@use null
+                    val ct = res.header("Content-Type").orEmpty().lowercase()
+                    if (ct.contains("mpegurl") || ct.contains("text/plain") || ct.contains("text/html") || ct.contains("json")) {
+                        Log.w(TAG, "Skipping non-media segment ($ct): $url")
+                        return@use null
+                    }
+                    val bytes = res.body?.bytes() ?: return@use null
+                    if (looksLikeTextPlaylistOrHtml(bytes)) {
+                        Log.w(TAG, "Skipping text/playlist payload returned as segment: $url")
+                        return@use null
+                    }
+                    bytes
                 }
             }.getOrNull()
         } finally {
             if (activeCall === call) activeCall = null
         }
+    }
+
+    private fun looksLikeTextPlaylistOrHtml(bytes: ByteArray): Boolean {
+        if (bytes.size < 4) return true
+        val prefix = String(bytes, 0, minOf(bytes.size, 32), Charsets.ISO_8859_1).trimStart()
+        return prefix.startsWith("#EXTM3U", ignoreCase = true) ||
+            prefix.startsWith("<!DOC", ignoreCase = true) ||
+            prefix.startsWith("<html", ignoreCase = true) ||
+            prefix.startsWith("<?xml", ignoreCase = true)
+    }
+
+    /**
+     * Strips leading ID3v2 header when the immediately following bytes are ADTS AAC frames
+     * (e.g., CloudFront Akashvani streams carrying com.apple.streaming.transportStreamTimestamp).
+     */
+    private fun stripLeadingId3v2IfAdts(bytes: ByteArray): ByteArray {
+        if (bytes.size <= 12) return bytes
+        if (bytes[0] != 'I'.code.toByte() || bytes[1] != 'D'.code.toByte() || bytes[2] != '3'.code.toByte()) {
+            return bytes
+        }
+        val tagSize = ((bytes[6].toInt() and 0x7F) shl 21) or
+            ((bytes[7].toInt() and 0x7F) shl 14) or
+            ((bytes[8].toInt() and 0x7F) shl 7) or
+            (bytes[9].toInt() and 0x7F)
+        val headerTotal = 10 + tagSize
+        if (headerTotal >= bytes.size) return bytes
+        val b0 = bytes[headerTotal].toInt() and 0xFF
+        val b1 = bytes[headerTotal + 1].toInt() and 0xFF
+        val isAdtsSync = b0 == 0xFF && (b1 and 0xF6) == 0xF0
+        return if (isAdtsSync) bytes.copyOfRange(headerTotal, bytes.size) else bytes
     }
 
     private fun guessDirectExtension(url: String): String {

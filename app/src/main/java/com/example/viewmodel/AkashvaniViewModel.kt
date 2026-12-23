@@ -410,26 +410,29 @@ class AkashvaniViewModel(application: Application) : AndroidViewModel(applicatio
             )
         }
         viewModelScope.launch {
-            val saved = recorder.stopAndSave()
-            if (saved != null) {
-                val updated = listOf(saved) + _uiState.value.recordings
-                repository.saveRecordings(updated)
-                _uiState.update {
-                    it.copy(
-                        recordings = updated,
-                        statusText = if (it.isPlaying) "Live Playing" else "Paused",
-                        statusKind = if (it.isPlaying) PlaybackStatusKind.LIVE else PlaybackStatusKind.PAUSED
-                    )
+            when (val result = recorder.stopAndSave()) {
+                is StreamRecorder.RecordingResult.Saved -> {
+                    val saved = result.item
+                    val updated = listOf(saved) + _uiState.value.recordings
+                    repository.saveRecordings(updated)
+                    _uiState.update {
+                        it.copy(
+                            recordings = updated,
+                            statusText = if (it.isPlaying) "Live Playing" else "Paused",
+                            statusKind = if (it.isPlaying) PlaybackStatusKind.LIVE else PlaybackStatusKind.PAUSED
+                        )
+                    }
+                    showTransientMessage("Recording saved (${formatDuration(saved.durationSeconds)})")
                 }
-                showTransientMessage("Recording saved (${formatDuration(saved.durationSeconds)})")
-            } else {
-                _uiState.update {
-                    it.copy(
-                        statusText = if (it.isPlaying) "Live Playing" else "Paused",
-                        statusKind = if (it.isPlaying) PlaybackStatusKind.LIVE else PlaybackStatusKind.PAUSED
-                    )
+                is StreamRecorder.RecordingResult.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            statusText = if (it.isPlaying) "Live Playing" else "Paused",
+                            statusKind = if (it.isPlaying) PlaybackStatusKind.LIVE else PlaybackStatusKind.PAUSED
+                        )
+                    }
+                    showTransientMessage(result.message)
                 }
-                showTransientMessage("Recording empty or stream interrupted")
             }
         }
     }

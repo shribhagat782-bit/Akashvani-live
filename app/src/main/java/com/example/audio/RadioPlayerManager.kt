@@ -2,16 +2,20 @@ package com.example.audio
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.extractor.DefaultExtractorsFactory
 import java.io.File
 
 @OptIn(UnstableApi::class)
@@ -29,8 +33,22 @@ class RadioPlayerManager(
         .setReadTimeoutMs(18_000)
         .setAllowCrossProtocolRedirects(true)
 
+    // Wrap HTTP factory in DefaultDataSource.Factory so BOTH https:// live streams
+    // AND local file:// / content:// recordings play seamlessly.
+    private val dataSourceFactory = DefaultDataSource.Factory(
+        context.applicationContext,
+        httpDataSourceFactory
+    )
+
+    private val extractorsFactory = DefaultExtractorsFactory()
+        .setConstantBitrateSeekingEnabled(true)
+        .setAdtsExtractorFlags(androidx.media3.extractor.ts.AdtsExtractor.FLAG_ENABLE_CONSTANT_BITRATE_SEEKING)
+        .setMp3ExtractorFlags(androidx.media3.extractor.mp3.Mp3Extractor.FLAG_ENABLE_CONSTANT_BITRATE_SEEKING)
+
     val player: ExoPlayer = ExoPlayer.Builder(context.applicationContext)
-        .setMediaSourceFactory(DefaultMediaSourceFactory(context.applicationContext).setDataSourceFactory(httpDataSourceFactory))
+        .setMediaSourceFactory(
+            DefaultMediaSourceFactory(dataSourceFactory, extractorsFactory)
+        )
         .setAudioAttributes(
             AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA)
@@ -64,6 +82,7 @@ class RadioPlayerManager(
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            Log.e(TAG, "Playback error: ${error.errorCodeName} - ${error.message}", error)
             onPlaybackError(error)
         }
     }
@@ -83,16 +102,70 @@ class RadioPlayerManager(
 
     fun playLocalRecording(filePath: String) {
         val file = File(filePath)
-        if (!file.exists()) {
+        if (!file.exists() || file.length() == 0L) {
             onRecordingEnded()
             return
         }
         isPlayingLocalFile = true
-        val mediaItem = MediaItem.fromUri(Uri.fromFile(file))
+        val mimeType = detectMimeType(file)
+        val mediaItemBuilder = MediaItem.Builder()
+            .setUri(Uri.fromFile(file))
+        if (mimeType != null) {
+            mediaItemBuilder.setMimeType(mimeType)
+        }
         player.stop()
-        player.setMediaItem(mediaItem)
+        player.setMediaItem(mediaItemBuilder.build())
         player.prepare()
         player.playWhenReady = true
+    }
+
+    private fun detectMimeType(file: File): String? {
+        // Sniff actual file header bytes first so mislabeled recordings still play cleanly.
+        val header = ByteArray(16)
+        val read = runCatching {
+            file.inputStream().use { it.read(header) }
+        }.getOrDefault(0)
+
+        if (read >= 1 && header[0] == 0x47.toByte()) {
+            return MimeTypes.VIDEO_MP2T
+        }
+        if (read >= 12 &&
+            header[4] == 'f'.code.toByte() &&
+            header[5] == 't'.code.toByte() &&
+            header[6] == 'y'.code.toByte() &&
+            header[7] == 'p'.code.toByte()
+        ) {
+            return MimeTypes.AUDIO_MP4
+        }
+        if (read >= 3 &&
+            header[0] == 'I'.code.toByte() &&
+            header[1] == 'D'.code.toByte() &&
+            header[2] == '3'.code.toByte()
+        ) {
+            return null // Let extractor distinguish ID3-wrapped AAC vs MP3
+        }
+        if (read >= 2 && header[0] == 0xFF.toByte()) {
+            val second = header[1].toInt() and 0xF6
+            if (second == 0xF0) return MimeTypes.AUDIO_AAC
+        }
+        if (read >= 4 &&
+            header[0] == 'O'.code.toByte() &&
+            header[1] == 'g'.code.toByte() &&
+            header[2] == 'g'.code.toByte() &&
+            header[3] == 'S'.code.toByte()
+        ) {
+            return MimeTypes.AUDIO_OGG
+        }
+
+        return when (file.extension.lowercase()) {
+            "aac" -> MimeTypes.AUDIO_AAC
+            "mp3" -> MimeTypes.AUDIO_MPEG
+            "m4a", "mp4" -> MimeTypes.AUDIO_MP4
+            "ts" -> MimeTypes.VIDEO_MP2T
+            "ogg" -> MimeTypes.AUDIO_OGG
+            "wav" -> MimeTypes.AUDIO_WAV
+            else -> null
+        }
     }
 
     fun pause() {
@@ -119,5 +192,9 @@ class RadioPlayerManager(
     fun release() {
         player.removeListener(listener)
         player.release()
+    }
+
+    companion object {
+        private const val TAG = "RadioPlayerManager"
     }
 }

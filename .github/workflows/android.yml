@@ -31,14 +31,26 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Accept licenses and install SDK 37
+      - name: Accept Android SDK licenses and install SDK 37
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;36.0.0" || \
-            sdkmanager "platform-tools" "platforms;android-37.0" || true
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          # Avoid SIGPIPE failure under GitHub's default bash -eo pipefail
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          set -o pipefail
+
+          # Ensure SDK 37 platform & build-tools are present (preinstalled cmdline-tools 20.0)
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0" "build-tools;36.0.0" || \
+            "$SDKMANAGER" --install "platform-tools" "platforms;android-37" "build-tools;36.0.0" || \
+            "$SDKMANAGER" --install "platform-tools" "platforms;android-37" || true
+
+          ls -la "$SDK_ROOT/platforms" || true
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -104,16 +116,23 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        if: steps.check_secrets.outputs.configured == 'true'
-        uses: android-actions/setup-android@v3
-
-      - name: Accept licenses and install SDK 37
+      - name: Accept Android SDK licenses and install SDK 37
         if: steps.check_secrets.outputs.configured == 'true'
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;36.0.0" || \
-            sdkmanager "platform-tools" "platforms;android-37.0" || true
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+          set +o pipefail
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          set -o pipefail
+
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-37.0" "build-tools;36.0.0" || \
+            "$SDKMANAGER" --install "platform-tools" "platforms;android-37" "build-tools;36.0.0" || \
+            "$SDKMANAGER" --install "platform-tools" "platforms;android-37" || true
 
       - name: Set up Gradle
         if: steps.check_secrets.outputs.configured == 'true'
